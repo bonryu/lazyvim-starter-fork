@@ -17,6 +17,23 @@ local function toggle(cmd)
   end
 end
 
+-- Snacks closes its terminals on ExitPre. If the cursor is in Claude's window, that
+-- closes the current window halfway through `:qa`, and Neovim silently cancels
+-- the quit. Remove that hook: Neovim ends the terminal's job itself on exit.
+-- Done on QuitPre, which comes just before ExitPre, because snacks may add the
+-- hook again whenever it shows the window.
+vim.api.nvim_create_autocmd("QuitPre", {
+  group = vim.api.nvim_create_augroup("claudecode_quit", { clear = true }),
+  desc = "Let :qa quit from the claudecode.nvim terminal panel",
+  callback = function()
+    for _, term in ipairs(Snacks.terminal.list()) do
+      if term:buf_valid() and vim.bo[term.buf].filetype == "claudecode" then
+        vim.api.nvim_clear_autocmds({ event = "ExitPre", group = term.augroup })
+      end
+    end
+  end,
+})
+
 return {
   {
     "coder/claudecode.nvim",
