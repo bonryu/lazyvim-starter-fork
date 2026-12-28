@@ -10,7 +10,8 @@ local function toggle(cmd)
       local buf = vim.api.nvim_create_buf(true, false)
       vim.bo[buf].bufhidden = "wipe"
       -- Not entered: coming back to Claude's window would queue insert mode.
-      vim.api.nvim_open_win(buf, false, { split = "right", win = wins[1] })
+      -- One row below, since narrowing the terminal would cut off its text.
+      vim.api.nvim_open_win(buf, false, { split = "below", win = wins[1], height = 1 })
     end
     vim.cmd(cmd)
   end
