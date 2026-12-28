@@ -1,3 +1,21 @@
+---Run a command that may hide Claude. Neovim can't close its last window, so if
+---Claude's is the only one, add an empty one first. plugins/dashboard.lua then
+---turns that into the splash screen.
+local function toggle(cmd)
+  return function()
+    local wins = vim.tbl_filter(function(win)
+      return vim.api.nvim_win_get_config(win).relative == ""
+    end, vim.api.nvim_tabpage_list_wins(0))
+    if #wins == 1 and #vim.api.nvim_list_tabpages() == 1 and vim.bo.filetype == "claudecode" then
+      local buf = vim.api.nvim_create_buf(true, false)
+      vim.bo[buf].bufhidden = "wipe"
+      -- Not entered: coming back to Claude's window would queue insert mode.
+      vim.api.nvim_open_win(buf, false, { split = "right", win = wins[1] })
+    end
+    vim.cmd(cmd)
+  end
+end
+
 return {
   {
     "coder/claudecode.nvim",
@@ -70,8 +88,8 @@ return {
     },
     keys = {
       { "<leader>a", nil, desc = "AI/Claude Code" },
-      { "<leader>ac", "<cmd>ClaudeCode<cr>", desc = "Toggle Claude" },
-      { "<leader>af", "<cmd>ClaudeCodeFocus<cr>", desc = "Focus Claude" },
+      { "<leader>ac", toggle("ClaudeCode"), desc = "Toggle Claude" },
+      { "<leader>af", toggle("ClaudeCodeFocus"), desc = "Focus Claude" },
       { "<leader>ar", "<cmd>ClaudeCode --resume<cr>", desc = "Resume Claude" },
       { "<leader>aC", "<cmd>ClaudeCode --continue<cr>", desc = "Continue Claude" },
       { "<leader>am", "<cmd>ClaudeCodeSelectModel<cr>", desc = "Select Claude model" },
