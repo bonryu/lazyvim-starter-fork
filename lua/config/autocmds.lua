@@ -57,3 +57,16 @@ vim.api.nvim_create_autocmd("TermOpen", {
     end
   end,
 })
+
+-- Say so when a yank goes to the system clipboard. Neovim's own message only
+-- appears above 'report' (2) lines.
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = vim.api.nvim_create_augroup("clipboard_yank_message", { clear = true }),
+  callback = function()
+    local ev = vim.v.event
+    if ev.operator == "y" and (ev.regname == "+" or ev.regname == "*") then
+      local n = #ev.regcontents
+      vim.notify(("Yanked %d line%s to clipboard"):format(n, n == 1 and "" or "s"))
+    end
+  end,
+})
