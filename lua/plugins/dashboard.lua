@@ -3,7 +3,7 @@
 -- Whether neo-tree should open along with Claude: set by the splash screen's `a`.
 local want_tree = false
 
----Claude's buffer and terminal size when its window was last closed.
+---Claude's buffer and window size, winbar included, when its window was last closed.
 ---@type { buf: integer, width: integer, height: integer }?
 local hidden_claude
 
@@ -151,7 +151,9 @@ vim.api.nvim_create_autocmd("WinClosed", {
       return
     end
     local info = vim.fn.getwininfo(closed)[1]
-    hidden_claude = { buf = claude_buf, width = info.width, height = info.height - info.winbar }
+    -- info.height leaves out the winbar, but the float that holds this size gets a
+    -- winbar too, taken from its height. Any mismatch cuts rows off Claude's text.
+    hidden_claude = { buf = claude_buf, width = info.width, height = info.height + info.winbar }
     local tab, tree_width = vim.api.nvim_win_get_tabpage(closed), nil
     for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
       if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "neo-tree" then
