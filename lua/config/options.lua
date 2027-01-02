@@ -53,7 +53,7 @@ vim.api.nvim_set_hl(0, "@customline", { bg = "#4fd6be" })
 vim.api.nvim_set_hl(0, "SnacksWinBar", { link = "WinBar" })
 vim.api.nvim_set_hl(0, "SnacksWinBarNC", { link = "WinBarNC" })
 -- custom python provider
-local virtual_env = vim.fn.expand("$HOME") .. "/.pyenv/versions/nvim31013"
+local virtual_env = vim.fn.expand("$HOME") .. "/.pyenv/versions/nvim3127"
 local python = virtual_env .. "/bin/python3"
 vim.g.python3_host_prog = vim.fn.expand(python)
 vim.g.python_host_prog = vim.fn.expand(python)
